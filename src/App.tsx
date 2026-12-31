@@ -869,8 +869,8 @@ function TabHome({ utente, onPrenota, onPacchetti }) {
               <span className="ph" style={{ fontSize: 11, color: C.orange, letterSpacing: 1.6 }}>Prossima sessione</span>
               <span style={{ fontSize: 11, padding: "4px 10px", borderRadius: 999, background: badgeSessione(prossima.stato).bg, color: badgeSessione(prossima.stato).color }}>{badgeSessione(prossima.stato).label}</span>
             </div>
-            <div className="ph" style={{ fontSize: 48, lineHeight: 1.05, letterSpacing: 0.5 }}>{prossima.ora_inizio}</div>
-            <div style={{ fontSize: 16 }}>{giornoNome(prossima.data)} {new Date(prossima.data + "T12:00:00").getDate()} {MESI_BREVI[new Date(prossima.data + "T12:00:00").getMonth()].toLowerCase()} · fino alle {prossima.ora_fine} · {prossima.tipo}</div>
+            <div className="ph" style={{ fontSize: 28, lineHeight: 1.1, letterSpacing: 0.3 }}>{giornoNome(prossima.data)} {new Date(prossima.data + "T12:00:00").getDate()} {MESI_BREVI[new Date(prossima.data + "T12:00:00").getMonth()].toLowerCase()}</div>
+            <div style={{ fontSize: 17 }}>{prossima.ora_inizio} – {prossima.ora_fine} · {prossima.tipo}</div>
             <div style={{ alignSelf: "flex-start", fontSize: 13, padding: "6px 12px", borderRadius: 999, background: "rgba(0,0,0,0.28)" }}>{traGiorni(prossima.data)}</div>
           </div>
 
