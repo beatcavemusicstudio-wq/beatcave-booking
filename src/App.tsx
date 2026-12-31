@@ -45,19 +45,23 @@ async function richiediNotifiche(userId) {
 }
 
 const C = {
-  orange:      "#E8610A",
-  orangeLight: "#FEF0E6",
-  dark:        "#0D0D0D",
-  green:       "#1D9E75",
-  greenLight:  "#E1F5EE",
-  greenDark:   "#0F6E56",
-  amber:       "#BA7517",
-  amberLight:  "#FAEEDA",
-  amberDark:   "#854F0B",
-  purple:      "#534AB7",
-  purpleLight: "#EEEDFE",
-  border:      "rgba(0,0,0,0.08)",
-  bg:          "#f5f5f5",
+  orange:      "#E3C29C",
+  orangeLight: "rgba(227,194,156,0.14)",
+  dark:        "#0D0B0A",
+  green:       "#A8D0AE",
+  greenLight:  "rgba(168,208,174,0.16)",
+  greenDark:   "#A8D0AE",
+  amber:       "#E3C29C",
+  amberLight:  "rgba(227,194,156,0.14)",
+  amberDark:   "#E3C29C",
+  purple:      "#E3C29C",
+  purpleLight: "rgba(227,194,156,0.14)",
+  border:      "rgba(255,255,255,0.1)",
+  bg:          "#0D0B0A",
+  grad:        "linear-gradient(135deg,#E3C29C,#B58763)",
+  onAccent:    "#1A140F",
+  t1:          "#F3EEE7",
+  t2:          "rgba(243,238,231,0.6)",
 } as const;
 
 const MESI       = ["Gennaio","Febbraio","Marzo","Aprile","Maggio","Giugno","Luglio","Agosto","Settembre","Ottobre","Novembre","Dicembre"];
@@ -114,23 +118,23 @@ function badgeSessione(stato) {
     case "confermata":    return { label: "Confermata",    bg: C.greenLight,  color: C.greenDark };
     case "in_corso":      return { label: "In corso",      bg: C.orangeLight, color: C.orange    };
     case "da_confermare": return { label: "Da confermare", bg: C.amberLight,  color: C.amberDark };
-    default:              return { label: stato,           bg: "#f0f0f0",     color: "#888"      };
+    default:              return { label: stato,           bg: "rgba(255,255,255,0.08)",     color: C.t2      };
   }
 }
 
 const TIPO_COLORI = {
-  Registrazione: C.orange,
-  Mixing:        C.green,
-  Produzione:    C.purple,
-  Mastering:     C.amber,
+  Registrazione: "#E3C29C",
+  Mixing:        "#A8D0AE",
+  Produzione:    "#D9A394",
+  Mastering:     "#9FB3C8",
 };
 
 function SectionLabel({ children }) {
-  return <div style={{ fontSize: 10, fontWeight: 700, color: "#888", textTransform: "uppercase", letterSpacing: "0.9px", marginBottom: 8 }}>{children}</div>;
+  return <div style={{ fontSize: 10, fontWeight: 700, color: C.t2, textTransform: "uppercase", letterSpacing: "0.9px", marginBottom: 8 }}>{children}</div>;
 }
 
 function Card({ children, style }) {
-  return <div style={{ background: "#fff", border: `0.5px solid ${C.border}`, borderRadius: 12, padding: 14, ...style }}>{children}</div>;
+  return <div style={{ background: "rgba(255,255,255,0.06)", border: `0.5px solid ${C.border}`, borderRadius: 20, padding: 16, backdropFilter: "blur(20px)", WebkitBackdropFilter: "blur(20px)", ...style }}>{children}</div>;
 }
 
 function LoadingScreen() {
@@ -138,7 +142,7 @@ function LoadingScreen() {
     <div style={{ width: "100%", minHeight: "100dvh", background: C.dark, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", fontFamily: "'SF Pro Text','Helvetica Neue',Arial,sans-serif" }}>
       <img src="/logo.png" alt="Beatcave Studio" style={{ height: 36, width: "auto", filter: "brightness(0) invert(1)", display: "block", marginBottom: 24 }} />
       <div style={{ display: "flex", gap: 6 }}>
-        {[0,1,2].map(i => <div key={i} style={{ width: 8, height: 8, borderRadius: "50%", background: C.orange, opacity: 0.3 + i * 0.3 }} />)}
+        {[0,1,2].map(i => <div key={i} style={{ width: 8, height: 8, borderRadius: "50%", background: C.grad, opacity: 0.3 + i * 0.3 }} />)}
       </div>
     </div>
   );
@@ -159,30 +163,30 @@ function AudioPlayer({ url, nome }) {
   const formatTime = (s) => `${Math.floor(s/60)}:${String(Math.floor(s%60)).padStart(2,"0")}`;
 
   return (
-    <div style={{ display: "flex", alignItems: "center", gap: 10, background: C.purpleLight, borderRadius: 10, padding: "10px 12px" }}>
+    <div style={{ display: "flex", alignItems: "center", gap: 10, background: C.orangeLight, borderRadius: 10, padding: "10px 12px" }}>
       <audio ref={audioRef} src={url}
         onTimeUpdate={e => setProgress((e.currentTarget.currentTime / (e.currentTarget.duration || 1)) * 100)}
         onLoadedMetadata={e => setDuration(e.currentTarget.duration)}
         onEnded={() => setPlaying(false)} />
-      <button onClick={toggle} style={{ width: 36, height: 36, borderRadius: "50%", background: C.purple, border: "none", display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer", flexShrink: 0 }}>
+      <button onClick={toggle} style={{ width: 36, height: 36, borderRadius: "50%", background: C.orange, border: "none", display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer", flexShrink: 0 }}>
         {playing
-          ? <svg width="12" height="12" viewBox="0 0 12 12" fill="none"><rect x="2" y="1" width="3" height="10" rx="1" fill="#fff"/><rect x="7" y="1" width="3" height="10" rx="1" fill="#fff"/></svg>
-          : <svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M3 1l8 5-8 5V1z" fill="#fff"/></svg>
+          ? <svg width="12" height="12" viewBox="0 0 12 12" fill="none"><rect x="2" y="1" width="3" height="10" rx="1" fill="#1A140F"/><rect x="7" y="1" width="3" height="10" rx="1" fill="#1A140F"/></svg>
+          : <svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M3 1l8 5-8 5V1z" fill="#1A140F"/></svg>
         }
       </button>
       <div style={{ flex: 1, minWidth: 0 }}>
-        <div style={{ fontSize: 12, fontWeight: 600, color: C.purple, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", marginBottom: 4 }}>{nome}</div>
-        <div style={{ height: 4, background: "rgba(83,74,183,0.2)", borderRadius: 2, overflow: "hidden", cursor: "pointer" }}
+        <div style={{ fontSize: 12, fontWeight: 600, color: C.orange, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", marginBottom: 4 }}>{nome}</div>
+        <div style={{ height: 4, background: "rgba(227,194,156,0.2)", borderRadius: 2, overflow: "hidden", cursor: "pointer" }}
           onClick={e => {
             if (!audioRef.current) return;
             const rect = e.currentTarget.getBoundingClientRect();
             const x = (e.clientX - rect.left) / rect.width;
             audioRef.current.currentTime = x * audioRef.current.duration;
           }}>
-          <div style={{ height: "100%", width: `${progress}%`, background: C.purple, borderRadius: 2, transition: "width 0.1s" }} />
+          <div style={{ height: "100%", width: `${progress}%`, background: C.orange, borderRadius: 2, transition: "width 0.1s" }} />
         </div>
       </div>
-      <div style={{ fontSize: 10, color: C.purple, flexShrink: 0 }}>{formatTime(duration)}</div>
+      <div style={{ fontSize: 10, color: C.orange, flexShrink: 0 }}>{formatTime(duration)}</div>
     </div>
   );
 }
@@ -205,34 +209,34 @@ function TabBrani({ utente }) {
 
   const brani = Object.keys(perBrano).sort();
 
-  if (loading) return <div style={{ flex: 1, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 13, color: "#aaa" }}>Caricamento…</div>;
+  if (loading) return <div style={{ flex: 1, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 13, color: "rgba(243,238,231,0.5)" }}>Caricamento…</div>;
 
   return (
-    <div style={{ flex: 1, overflowY: "auto", padding: "14px 16px", paddingBottom: 80, display: "flex", flexDirection: "column", gap: 12 }}>
+    <div style={{ flex: 1, overflowY: "auto", padding: "14px 16px", paddingBottom: 130, display: "flex", flexDirection: "column", gap: 12 }}>
       {brani.length === 0 ? (
         <div style={{ textAlign: "center", padding: "48px 0" }}>
           <div style={{ fontSize: 40, marginBottom: 16 }}>🎵</div>
-          <div style={{ fontSize: 14, fontWeight: 600, color: "#555", marginBottom: 6 }}>Nessun file ancora</div>
-          <div style={{ fontSize: 12, color: "#aaa", lineHeight: 1.6 }}>Lo studio caricherà qui i tuoi brani<br/>dopo le sessioni</div>
+          <div style={{ fontSize: 14, fontWeight: 600, color: "rgba(243,238,231,0.75)", marginBottom: 6 }}>Nessun file ancora</div>
+          <div style={{ fontSize: 12, color: "rgba(243,238,231,0.5)", lineHeight: 1.6 }}>Lo studio caricherà qui i tuoi brani<br/>dopo le sessioni</div>
         </div>
       ) : (
         <>
-          <div style={{ fontSize: 12, color: "#888", marginBottom: 4 }}>
+          <div style={{ fontSize: 12, color: C.t2, marginBottom: 4 }}>
             {files.length} file · {brani.length} {brani.length === 1 ? "brano" : "brani"}
           </div>
           {brani.map(brano => (
-            <div key={brano} style={{ background: "#fff", border: `0.5px solid ${C.border}`, borderRadius: 12, padding: 14 }}>
+            <div key={brano} style={{ background: "rgba(255,255,255,0.06)", border: `0.5px solid ${C.border}`, borderRadius: 12, padding: 14 }}>
               <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 10 }}>
                 <span style={{ fontSize: 16 }}>🎵</span>
-                <span style={{ fontSize: 14, fontWeight: 700, color: "#111" }}>{brano}</span>
-                <span style={{ fontSize: 10, color: "#aaa", background: "#f0f0f0", padding: "2px 8px", borderRadius: 8 }}>{perBrano[brano].length} file</span>
+                <span style={{ fontSize: 14, fontWeight: 700, color: C.t1 }}>{brano}</span>
+                <span style={{ fontSize: 10, color: "rgba(243,238,231,0.5)", background: "rgba(255,255,255,0.08)", padding: "2px 8px", borderRadius: 8 }}>{perBrano[brano].length} file</span>
               </div>
               <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
                 {perBrano[brano].map(f => (
                   <div key={f.id} style={{ display: "flex", flexDirection: "column", gap: 6 }}>
                     <AudioPlayer url={`${PUBLIC_URL}/${f.storage_path}`} nome={f.nome_file} />
                     <a href={`${PUBLIC_URL}/${f.storage_path}`} download={f.nome_file}
-                      style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 6, fontSize: 12, fontWeight: 600, color: C.purple, background: C.purpleLight, padding: "8px", borderRadius: 8, textDecoration: "none" }}>
+                      style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 6, fontSize: 12, fontWeight: 600, color: C.orange, background: C.orangeLight, padding: "8px", borderRadius: 8, textDecoration: "none" }}>
                       ⬇ Scarica
                     </a>
                   </div>
@@ -300,9 +304,9 @@ function SchermatAuth({ onLogin }) {
         <div style={{ fontSize: 12, color: "rgba(255,255,255,0.4)", marginTop: 2 }}>Portale clienti</div>
       </div>
       <div style={{ flex: 1, padding: 20, display: "flex", flexDirection: "column", gap: 16 }}>
-        <div style={{ display: "flex", borderRadius: 10, border: `0.5px solid ${C.border}`, overflow: "hidden", background: "#fff" }}>
-          <button onClick={() => setModo("login")} style={{ flex: 1, padding: "11px", fontSize: 13, fontWeight: modo === "login" ? 700 : 500, border: "none", cursor: "pointer", background: modo === "login" ? C.orange : "#fff", color: modo === "login" ? "#fff" : "#888" }}>Accedi</button>
-          <button onClick={() => setModo("registrati")} style={{ flex: 1, padding: "11px", fontSize: 13, fontWeight: modo === "registrati" ? 700 : 500, border: "none", borderLeft: `0.5px solid ${C.border}`, cursor: "pointer", background: modo === "registrati" ? C.orange : "#fff", color: modo === "registrati" ? "#fff" : "#888" }}>Registrati</button>
+        <div style={{ display: "flex", borderRadius: 10, border: `0.5px solid ${C.border}`, overflow: "hidden", background: "rgba(255,255,255,0.06)" }}>
+          <button onClick={() => setModo("login")} style={{ flex: 1, padding: "11px", fontSize: 13, fontWeight: modo === "login" ? 700 : 500, border: "none", cursor: "pointer", background: modo === "login" ? C.grad : "transparent", color: modo === "login" ? C.onAccent : C.t2 }}>Accedi</button>
+          <button onClick={() => setModo("registrati")} style={{ flex: 1, padding: "11px", fontSize: 13, fontWeight: modo === "registrati" ? 700 : 500, border: "none", borderLeft: `0.5px solid ${C.border}`, cursor: "pointer", background: modo === "registrati" ? C.grad : "transparent", color: modo === "registrati" ? C.onAccent : C.t2 }}>Registrati</button>
         </div>
         <Card>
           <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
@@ -331,9 +335,9 @@ function SchermatAuth({ onLogin }) {
                 onKeyDown={e => e.key === "Enter" && handleSubmit()}
                 style={{ width: "100%", padding: "11px 13px", borderRadius: 10, border: `0.5px solid ${C.border}`, fontSize: 14, boxSizing: "border-box", outline: "none" }} />
             </div>
-            {errore && <div style={{ fontSize: 12, color: "#A32D2D", background: "#FCEBEB", padding: "8px 12px", borderRadius: 8 }}>{errore}</div>}
+            {errore && <div style={{ fontSize: 12, color: "#EBA194", background: "rgba(214,106,90,0.14)", padding: "8px 12px", borderRadius: 8 }}>{errore}</div>}
             <button onClick={handleSubmit} disabled={loading}
-              style={{ width: "100%", padding: "13px", borderRadius: 12, border: "none", background: loading ? "#ccc" : C.orange, color: "#fff", fontSize: 15, fontWeight: 700, cursor: loading ? "default" : "pointer" }}>
+              style={{ width: "100%", padding: "13px", borderRadius: 12, border: "none", background: loading ? "rgba(255,255,255,0.12)" : C.grad, color: C.onAccent, fontSize: 15, fontWeight: 700, cursor: loading ? "default" : "pointer" }}>
               {loading ? "Caricamento…" : modo === "login" ? "Accedi" : "Crea account"}
             </button>
             {modo === "login" && (
@@ -349,7 +353,7 @@ function SchermatAuth({ onLogin }) {
             )}
           </div>
         </Card>
-        <div style={{ background: C.orangeLight, borderRadius: 10, padding: "10px 13px", fontSize: 12, color: C.orange, lineHeight: 1.5 }}>
+        <div style={{ background: C.gradLight, borderRadius: 10, padding: "10px 13px", fontSize: 12, color: C.orange, lineHeight: 1.5 }}>
           <strong>Beatcave Studio</strong> — Prenota le tue sessioni e tieni traccia di tutto in un unico posto.
         </div>
       </div>
@@ -357,11 +361,12 @@ function SchermatAuth({ onLogin }) {
   );
 }
 
-function TabPrenota({ utente, profilo }) {
+function TabPrenota({ utente, profilo, giornoIniziale }) {
   const now = new Date();
-  const [anno, setAnno]           = useState(now.getFullYear());
-  const [mese, setMese]           = useState(now.getMonth());
-  const [giornoSel, setGiornoSel] = useState(oggiISO());
+  const base = giornoIniziale ? new Date(giornoIniziale + "T12:00:00") : now;
+  const [anno, setAnno] = useState(base.getFullYear());
+  const [mese, setMese] = useState(base.getMonth());
+  const [giornoSel, setGiornoSel] = useState(giornoIniziale ?? oggiISO());
   const [disponibilita, setDisp]  = useState([]);
   const [loading, setLoading]     = useState(true);
   const [slotSel, setSlotSel]     = useState(null);
@@ -393,25 +398,7 @@ function TabPrenota({ utente, profilo }) {
         tipo, note,
       });
       setSuccesso(true);
-
-// Notifica admin
-try {
-  const adminTokens = await fetch(`${SUPA_BASE}/fcm_tokens?tipo=eq.admin`, { headers: SUPA_H });
-  const tokens = await adminTokens.json();
-  for (const t of tokens ?? []) {
-    await fetch("/.netlify/functions/send-notification", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        token: t.token,
-        title: "🎙 Nuova richiesta!",
-        body: `${profilo?.nome ?? utente.email} ha richiesto uno slot`,
-      }),
-    });
-  }
-} catch { /* silenzioso */ }
-
-setSlotSel(null);
+      setSlotSel(null);
       setNote("");
       setTimeout(() => setSuccesso(false), 3000);
       fetchDisponibilita().then(rows => setDisp(rows));
@@ -420,28 +407,28 @@ setSlotSel(null);
   };
 
   return (
-    <div style={{ flex: 1, overflowY: "auto", padding: "14px 16px", paddingBottom: 80, display: "flex", flexDirection: "column", gap: 12 }}>
-      {successo && <div style={{ background: C.green, color: "#fff", borderRadius: 10, padding: "12px 14px", fontSize: 13, fontWeight: 700, textAlign: "center" }}>✓ Richiesta inviata! Ti confermeremo presto.</div>}
+    <div style={{ flex: 1, overflowY: "auto", padding: "14px 16px", paddingBottom: 130, display: "flex", flexDirection: "column", gap: 12 }}>
+      {successo && <div style={{ background: C.green, color: C.onAccent, borderRadius: 10, padding: "12px 14px", fontSize: 13, fontWeight: 700, textAlign: "center" }}>✓ Richiesta inviata! Ti confermeremo presto.</div>}
       <Card>
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 10 }}>
           <div style={{ fontSize: 14, fontWeight: 600 }}>{MESI[mese]} {anno}</div>
           <div style={{ display: "flex", gap: 4 }}>
-            <button onClick={prev} style={{ width: 28, height: 28, borderRadius: 7, border: `0.5px solid ${C.border}`, background: "#f5f5f5", fontSize: 13, cursor: "pointer", color: "#555" }}>‹</button>
-            <button onClick={() => { setAnno(now.getFullYear()); setMese(now.getMonth()); setGiornoSel(oggiISO()); }} style={{ height: 28, padding: "0 10px", borderRadius: 7, border: `0.5px solid ${C.border}`, background: "#f5f5f5", fontSize: 11, fontWeight: 600, cursor: "pointer", color: C.orange }}>Oggi</button>
-            <button onClick={next} style={{ width: 28, height: 28, borderRadius: 7, border: `0.5px solid ${C.border}`, background: "#f5f5f5", fontSize: 13, cursor: "pointer", color: "#555" }}>›</button>
+            <button onClick={prev} style={{ width: 28, height: 28, borderRadius: 7, border: `0.5px solid ${C.border}`, background: "rgba(255,255,255,0.08)", fontSize: 13, cursor: "pointer", color: "rgba(243,238,231,0.75)" }}>‹</button>
+            <button onClick={() => { setAnno(now.getFullYear()); setMese(now.getMonth()); setGiornoSel(oggiISO()); }} style={{ height: 28, padding: "0 10px", borderRadius: 7, border: `0.5px solid ${C.border}`, background: "rgba(255,255,255,0.08)", fontSize: 11, fontWeight: 600, cursor: "pointer", color: C.orange }}>Oggi</button>
+            <button onClick={next} style={{ width: 28, height: 28, borderRadius: 7, border: `0.5px solid ${C.border}`, background: "rgba(255,255,255,0.08)", fontSize: 13, cursor: "pointer", color: "rgba(243,238,231,0.75)" }}>›</button>
           </div>
         </div>
         <div style={{ display: "grid", gridTemplateColumns: "repeat(7,1fr)", marginBottom: 4 }}>
-          {GIORNI_BREVI.map((g, i) => <div key={i} style={{ textAlign: "center", fontSize: 10, color: "#aaa", padding: "2px 0" }}>{g}</div>)}
+          {GIORNI_BREVI.map((g, i) => <div key={i} style={{ textAlign: "center", fontSize: 10, color: "rgba(243,238,231,0.5)", padding: "2px 0" }}>{g}</div>)}
         </div>
         <div style={{ display: "grid", gridTemplateColumns: "repeat(7,1fr)", gap: 3 }}>
           {celle.map((cella, i) => {
             const isOggi  = cella.iso === oggiStr;
             const isSel   = cella.iso === giornoSel;
             const hasSlot = giorniConSlot.has(cella.iso);
-            let bg = "transparent", color = cella.corrente ? "#333" : "#ccc", fontWeight = 400, border = "none";
-            if (isOggi) { bg = C.orange; color = "#fff"; fontWeight = 700; }
-            else if (isSel && cella.corrente) { bg = C.orangeLight; color = C.orange; fontWeight = 700; border = `1.5px solid ${C.orange}`; }
+            let bg = "transparent", color = cella.corrente ? C.t1 : "rgba(243,238,231,0.28)", fontWeight = 400, border = "none";
+            if (isOggi) { bg = C.grad; color = C.onAccent; fontWeight = 700; }
+            else if (isSel && cella.corrente) { bg = C.gradLight; color = C.orange; fontWeight = 700; border = `1.5px solid ${C.orange}`; }
             return (
               <div key={i} onClick={() => cella.corrente && setGiornoSel(cella.iso)}
                 style={{ aspectRatio: "1", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", fontSize: 12, borderRadius: 8, position: "relative", cursor: cella.corrente ? "pointer" : "default", background: bg, color, fontWeight, border }}>
@@ -455,16 +442,16 @@ setSlotSel(null);
       <Card>
         <SectionLabel>Slot disponibili — {formatDataLeggibile(giornoSel)}</SectionLabel>
         {loading ? (
-          <div style={{ fontSize: 13, color: "#aaa", textAlign: "center", padding: "12px 0" }}>Caricamento…</div>
+          <div style={{ fontSize: 13, color: "rgba(243,238,231,0.5)", textAlign: "center", padding: "12px 0" }}>Caricamento…</div>
         ) : slotGiorno.length === 0 ? (
-          <div style={{ fontSize: 13, color: "#aaa", textAlign: "center", padding: "12px 0" }}>Nessuno slot disponibile in questa data</div>
+          <div style={{ fontSize: 13, color: "rgba(243,238,231,0.5)", textAlign: "center", padding: "12px 0" }}>Nessuno slot disponibile in questa data</div>
         ) : (
           <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8 }}>
             {slotGiorno.map(slot => {
               const sel = slotSel?.id === slot.id;
               return (
                 <button key={slot.id} onClick={() => setSlotSel(sel ? null : slot)}
-                  style={{ padding: "11px 8px", borderRadius: 10, border: `${sel ? "1.5px" : "0.5px"} solid ${sel ? C.orange : C.border}`, background: sel ? C.orangeLight : "#fff", fontSize: 13, fontWeight: sel ? 700 : 500, color: sel ? C.orange : "#555", cursor: "pointer" }}>
+                  style={{ padding: "11px 8px", borderRadius: 10, border: `${sel ? "1.5px" : "0.5px"} solid ${sel ? C.orange : C.border}`, background: sel ? C.orangeLight : "rgba(255,255,255,0.06)", fontSize: 13, fontWeight: sel ? 700 : 500, color: sel ? C.orange : "rgba(243,238,231,0.75)", cursor: "pointer" }}>
                   {slot.ora_inizio} – {slot.ora_fine}
                 </button>
               );
@@ -481,7 +468,7 @@ setSlotSel(null);
               <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 6 }}>
                 {["Registrazione","Mixing","Produzione","Mastering"].map(t => (
                   <button key={t} onClick={() => setTipo(t)}
-                    style={{ padding: "9px 8px", borderRadius: 9, border: `${tipo === t ? "1.5px" : "0.5px"} solid ${tipo === t ? TIPO_COLORI[t] : C.border}`, background: tipo === t ? `${TIPO_COLORI[t]}18` : "#fff", fontSize: 12, fontWeight: tipo === t ? 700 : 500, color: tipo === t ? TIPO_COLORI[t] : "#555", cursor: "pointer" }}>
+                    style={{ padding: "9px 8px", borderRadius: 9, border: `${tipo === t ? "1.5px" : "0.5px"} solid ${tipo === t ? TIPO_COLORI[t] : C.border}`, background: tipo === t ? `${TIPO_COLORI[t]}18` : "rgba(255,255,255,0.06)", fontSize: 12, fontWeight: tipo === t ? 700 : 500, color: tipo === t ? TIPO_COLORI[t] : "rgba(243,238,231,0.75)", cursor: "pointer" }}>
                     {t}
                   </button>
                 ))}
@@ -492,11 +479,11 @@ setSlotSel(null);
               <textarea placeholder="Aggiungi una nota per lo studio…" value={note} onChange={e => setNote(e.target.value)} rows={3}
                 style={{ width: "100%", padding: "11px 13px", borderRadius: 10, border: `0.5px solid ${C.border}`, fontSize: 13, resize: "none", outline: "none", boxSizing: "border-box", fontFamily: "inherit" }} />
             </div>
-            <div style={{ background: C.orangeLight, borderRadius: 9, padding: "10px 12px", fontSize: 12, color: C.orange, lineHeight: 1.5 }}>
+            <div style={{ background: C.gradLight, borderRadius: 9, padding: "10px 12px", fontSize: 12, color: C.orange, lineHeight: 1.5 }}>
               Stai richiedendo: <strong>{slotSel.ora_inizio} – {slotSel.ora_fine}</strong> il <strong>{formatDataLeggibile(slotSel.data)}</strong>
             </div>
             <button onClick={handleInvia} disabled={inviando}
-              style={{ width: "100%", padding: "13px", borderRadius: 12, border: "none", background: inviando ? "#ccc" : C.orange, color: "#fff", fontSize: 15, fontWeight: 700, cursor: inviando ? "default" : "pointer" }}>
+              style={{ width: "100%", padding: "13px", borderRadius: 12, border: "none", background: inviando ? "rgba(255,255,255,0.12)" : C.grad, color: C.onAccent, fontSize: 15, fontWeight: 700, cursor: inviando ? "default" : "pointer" }}>
               {inviando ? "Invio in corso…" : "Invia richiesta"}
             </button>
           </div>
@@ -524,19 +511,19 @@ function TabSessioni({ utente }) {
   const sessioniPassate = sessioni.filter(s => s.data < oggi);
   const richiesteInAttesa = richieste.filter(r => r.stato === "in_attesa");
 
-  if (loading) return <div style={{ flex: 1, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 13, color: "#aaa" }}>Caricamento…</div>;
+  if (loading) return <div style={{ flex: 1, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 13, color: "rgba(243,238,231,0.5)" }}>Caricamento…</div>;
 
   return (
-    <div style={{ flex: 1, overflowY: "auto", padding: "14px 16px", paddingBottom: 80, display: "flex", flexDirection: "column", gap: 12 }}>
+    <div style={{ flex: 1, overflowY: "auto", padding: "14px 16px", paddingBottom: 130, display: "flex", flexDirection: "column", gap: 12 }}>
       {richiesteInAttesa.length > 0 && (
         <Card>
           <SectionLabel>In attesa di conferma</SectionLabel>
           {richiesteInAttesa.map((r, i) => (
-            <div key={r.id} style={{ display: "flex", alignItems: "center", gap: 10, padding: "8px 0", borderBottom: i < richiesteInAttesa.length - 1 ? `0.5px solid rgba(0,0,0,0.05)` : "none" }}>
+            <div key={r.id} style={{ display: "flex", alignItems: "center", gap: 10, padding: "8px 0", borderBottom: i < richiesteInAttesa.length - 1 ? `0.5px solid rgba(255,255,255,0.08)` : "none" }}>
               <div style={{ width: 8, height: 8, borderRadius: "50%", background: C.amber, flexShrink: 0 }} />
               <div style={{ flex: 1 }}>
                 <div style={{ fontSize: 13, fontWeight: 600 }}>{r.tipo}</div>
-                <div style={{ fontSize: 11, color: "#888", marginTop: 1 }}>{formatDataLeggibile(r.data)} · {r.ora_inizio}–{r.ora_fine}</div>
+                <div style={{ fontSize: 11, color: C.t2, marginTop: 1 }}>{formatDataLeggibile(r.data)} · {r.ora_inizio}–{r.ora_fine}</div>
               </div>
               <div style={{ fontSize: 10, fontWeight: 600, padding: "2px 8px", borderRadius: 10, background: C.amberLight, color: C.amberDark }}>In attesa</div>
             </div>
@@ -549,11 +536,11 @@ function TabSessioni({ utente }) {
           {sessioniFuture.map((s, i) => {
             const badge = badgeSessione(s.stato);
             return (
-              <div key={s.id} style={{ display: "flex", alignItems: "center", gap: 10, padding: "8px 0", borderBottom: i < sessioniFuture.length - 1 ? `0.5px solid rgba(0,0,0,0.05)` : "none" }}>
+              <div key={s.id} style={{ display: "flex", alignItems: "center", gap: 10, padding: "8px 0", borderBottom: i < sessioniFuture.length - 1 ? `0.5px solid rgba(255,255,255,0.08)` : "none" }}>
                 <div style={{ width: 8, height: 8, borderRadius: "50%", background: TIPO_COLORI[s.tipo] ?? C.orange, flexShrink: 0 }} />
                 <div style={{ flex: 1 }}>
                   <div style={{ fontSize: 13, fontWeight: 600 }}>{s.tipo}</div>
-                  <div style={{ fontSize: 11, color: "#888", marginTop: 1 }}>{formatDataLeggibile(s.data)} · {s.ora_inizio}–{s.ora_fine}</div>
+                  <div style={{ fontSize: 11, color: C.t2, marginTop: 1 }}>{formatDataLeggibile(s.data)} · {s.ora_inizio}–{s.ora_fine}</div>
                 </div>
                 <div style={{ fontSize: 10, fontWeight: 600, padding: "2px 8px", borderRadius: 10, background: badge.bg, color: badge.color }}>{badge.label}</div>
               </div>
@@ -565,21 +552,21 @@ function TabSessioni({ utente }) {
         <Card>
           <SectionLabel>Storico</SectionLabel>
           {sessioniPassate.map((s, i) => (
-            <div key={s.id} style={{ display: "flex", alignItems: "center", gap: 10, padding: "8px 0", borderBottom: i < sessioniPassate.length - 1 ? `0.5px solid rgba(0,0,0,0.05)` : "none" }}>
-              <div style={{ width: 8, height: 8, borderRadius: "50%", background: TIPO_COLORI[s.tipo] ?? "#888", flexShrink: 0 }} />
+            <div key={s.id} style={{ display: "flex", alignItems: "center", gap: 10, padding: "8px 0", borderBottom: i < sessioniPassate.length - 1 ? `0.5px solid rgba(255,255,255,0.08)` : "none" }}>
+              <div style={{ width: 8, height: 8, borderRadius: "50%", background: TIPO_COLORI[s.tipo] ?? C.t2, flexShrink: 0 }} />
               <div style={{ flex: 1 }}>
                 <div style={{ fontSize: 13, fontWeight: 600 }}>{s.tipo}</div>
-                <div style={{ fontSize: 11, color: "#888", marginTop: 1 }}>{formatDataLeggibile(s.data)} · {s.ora_inizio}–{s.ora_fine}</div>
+                <div style={{ fontSize: 11, color: C.t2, marginTop: 1 }}>{formatDataLeggibile(s.data)} · {s.ora_inizio}–{s.ora_fine}</div>
               </div>
-              <div style={{ fontSize: 10, fontWeight: 600, padding: "2px 8px", borderRadius: 10, background: "#f0f0f0", color: "#888" }}>Completata</div>
+              <div style={{ fontSize: 10, fontWeight: 600, padding: "2px 8px", borderRadius: 10, background: "rgba(255,255,255,0.08)", color: C.t2 }}>Completata</div>
             </div>
           ))}
         </Card>
       )}
       {sessioni.length === 0 && richieste.length === 0 && (
         <div style={{ textAlign: "center", padding: "32px 0" }}>
-          <div style={{ fontSize: 13, color: "#aaa", marginBottom: 8 }}>Nessuna sessione ancora</div>
-          <div style={{ fontSize: 12, color: "#bbb" }}>Vai su "Prenota" per richiedere la tua prima sessione!</div>
+          <div style={{ fontSize: 13, color: "rgba(243,238,231,0.5)", marginBottom: 8 }}>Nessuna sessione ancora</div>
+          <div style={{ fontSize: 12, color: "rgba(243,238,231,0.4)" }}>Vai su "Prenota" per richiedere la tua prima sessione!</div>
         </div>
       )}
     </div>
@@ -682,19 +669,19 @@ function TabProfilo({ utente, profilo, onLogout, onAggiornaProfilo }) {
   };
 
   return (
-    <div style={{ flex: 1, overflowY: "auto", padding: "14px 16px", paddingBottom: 80, display: "flex", flexDirection: "column", gap: 12 }}>
-      {toast && <div style={{ background: C.green, color: "#fff", borderRadius: 10, padding: "11px 14px", fontSize: 13, fontWeight: 700, textAlign: "center" }}>✓ {notifiche ? "Notifiche attivate!" : "Profilo aggiornato!"}</div>}
+    <div style={{ flex: 1, overflowY: "auto", padding: "14px 16px", paddingBottom: 130, display: "flex", flexDirection: "column", gap: 12 }}>
+      {toast && <div style={{ background: C.green, color: C.onAccent, borderRadius: 10, padding: "11px 14px", fontSize: 13, fontWeight: 700, textAlign: "center" }}>✓ {notifiche ? "Notifiche attivate!" : "Profilo aggiornato!"}</div>}
 
       <SpotifyBanner spotifyUrl={profilo?.spotify_url} />
 
       {!notifiche && (
-        <div style={{ background: C.orangeLight, borderRadius: 12, padding: 14, display: "flex", alignItems: "center", gap: 12 }}>
+        <div style={{ background: C.gradLight, borderRadius: 12, padding: 14, display: "flex", alignItems: "center", gap: 12 }}>
           <span style={{ fontSize: 24 }}>🔔</span>
           <div style={{ flex: 1 }}>
             <div style={{ fontSize: 13, fontWeight: 700, color: C.orange }}>Attiva le notifiche</div>
-            <div style={{ fontSize: 11, color: "#888", marginTop: 2 }}>Ricevi aggiornamenti su sessioni e file</div>
+            <div style={{ fontSize: 11, color: C.t2, marginTop: 2 }}>Ricevi aggiornamenti su sessioni e file</div>
           </div>
-          <button onClick={handleAttivaNotifiche} style={{ padding: "8px 14px", borderRadius: 9, border: "none", background: C.orange, color: "#fff", fontSize: 12, fontWeight: 700, cursor: "pointer", flexShrink: 0 }}>
+          <button onClick={handleAttivaNotifiche} style={{ padding: "8px 14px", borderRadius: 9, border: "none", background: C.grad, color: C.onAccent, fontSize: 12, fontWeight: 700, cursor: "pointer", flexShrink: 0 }}>
             Attiva
           </button>
         </div>
@@ -721,16 +708,16 @@ function TabProfilo({ utente, profilo, onLogout, onAggiornaProfilo }) {
               style={{ width: "100%", padding: "11px 13px", borderRadius: 10, border: `0.5px solid ${C.border}`, fontSize: 14, boxSizing: "border-box", outline: "none" }} />
           </div>
           <div>
-            <SectionLabel>Profilo Spotify <span style={{ fontWeight: 400, color: "#bbb" }}>(opzionale)</span></SectionLabel>
+            <SectionLabel>Profilo Spotify <span style={{ fontWeight: 400, color: "rgba(243,238,231,0.4)" }}>(opzionale)</span></SectionLabel>
             <input type="url" placeholder="https://open.spotify.com/artist/..." value={spotifyUrl} onChange={e => setSpotifyUrl(e.target.value)}
               style={{ width: "100%", padding: "11px 13px", borderRadius: 10, border: `0.5px solid ${C.border}`, fontSize: 13, boxSizing: "border-box", outline: "none" }} />
           </div>
           <div>
             <SectionLabel>Email</SectionLabel>
-            <div style={{ padding: "11px 13px", borderRadius: 10, border: `0.5px solid ${C.border}`, fontSize: 14, color: "#aaa", background: "#f9f9f9" }}>{utente.email}</div>
+            <div style={{ padding: "11px 13px", borderRadius: 10, border: `0.5px solid ${C.border}`, fontSize: 14, color: "rgba(243,238,231,0.5)", background: "rgba(255,255,255,0.04)" }}>{utente.email}</div>
           </div>
           <button onClick={handleSalva} disabled={salvando}
-            style={{ width: "100%", padding: "13px", borderRadius: 12, border: "none", background: salvando ? "#ccc" : C.orange, color: "#fff", fontSize: 15, fontWeight: 700, cursor: salvando ? "default" : "pointer" }}>
+            style={{ width: "100%", padding: "13px", borderRadius: 12, border: "none", background: salvando ? "rgba(255,255,255,0.12)" : C.grad, color: C.onAccent, fontSize: 15, fontWeight: 700, cursor: salvando ? "default" : "pointer" }}>
             {salvando ? "Salvataggio…" : "Salva modifiche"}
           </button>
         </div>
@@ -738,11 +725,11 @@ function TabProfilo({ utente, profilo, onLogout, onAggiornaProfilo }) {
       <Card>
         <SectionLabel>Account</SectionLabel>
         <button onClick={onLogout}
-          style={{ width: "100%", padding: "13px", borderRadius: 12, border: "none", background: "#FCEBEB", color: "#A32D2D", fontSize: 14, fontWeight: 600, cursor: "pointer" }}>
+          style={{ width: "100%", padding: "13px", borderRadius: 12, border: "none", background: "rgba(214,106,90,0.14)", color: "#EBA194", fontSize: 14, fontWeight: 600, cursor: "pointer" }}>
           Esci dall'account
         </button>
       </Card>
-      <div style={{ background: C.orangeLight, borderRadius: 10, padding: "12px 14px", fontSize: 12, color: C.orange, lineHeight: 1.6 }}>
+      <div style={{ background: C.gradLight, borderRadius: 10, padding: "12px 14px", fontSize: 12, color: C.orange, lineHeight: 1.6 }}>
         <strong>Beatcave Studio</strong><br/>
         Per info e assistenza scrivi a <strong>info@beatcavestudio.it</strong>
       </div>
@@ -750,10 +737,152 @@ function TabProfilo({ utente, profilo, onLogout, onAggiornaProfilo }) {
   );
 }
 
+const CSS = `
+html,body{margin:0;background:#0D0B0A;color:#F3EEE7;color-scheme:dark;-webkit-tap-highlight-color:transparent}
+input,textarea{background:rgba(255,255,255,.06);color:#F3EEE7;font-family:inherit}
+input::placeholder,textarea::placeholder{color:rgba(243,238,231,.4)}
+button{font-family:inherit}
+`;
+
+const ICONE = {
+  home:     <path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/>,
+  prenota:  <><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 10h18"/></>,
+  sessioni: <><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></>,
+  brani:    <><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></>,
+  profilo:  <><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></>,
+  bell:     <path d="M6 16v-5a6 6 0 0 1 12 0v5l2 2H4zM10 21h4"/>,
+};
+function Icon({ name, size = 22 }) {
+  return <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{ICONE[name]}</svg>;
+}
+
+function DataBox({ iso }) {
+  const d = new Date(iso + "T12:00:00");
+  return (
+    <div style={{ width: 50, textAlign: "center", flexShrink: 0 }}>
+      <div style={{ fontSize: 11, color: C.t2 }}>{MESI_BREVI[d.getMonth()].toUpperCase()}</div>
+      <div style={{ fontSize: 22, fontWeight: 600, lineHeight: 1.1 }}>{d.getDate()}</div>
+    </div>
+  );
+}
+function giornoNome(iso) {
+  const w = new Date(iso + "T12:00:00").toLocaleDateString("it-IT", { weekday: "long" });
+  return w.charAt(0).toUpperCase() + w.slice(1);
+}
+function traGiorni(iso) {
+  const diff = Math.round((new Date(iso + "T12:00:00").getTime() - new Date(oggiISO() + "T12:00:00").getTime()) / 86400000);
+  return diff <= 0 ? "Oggi" : diff === 1 ? "Domani" : `Tra ${diff} giorni`;
+}
+
+function TabHome({ utente, onPrenota }) {
+  const [sessioni, setSessioni]   = useState([]);
+  const [disp, setDisp]           = useState([]);
+  const [richieste, setRichieste] = useState([]);
+  const [loading, setLoading]     = useState(true);
+
+  useEffect(() => {
+    Promise.all([
+      fetchSessioniCliente(utente.email).catch(() => []),
+      fetchDisponibilita().catch(() => []),
+      fetchRichiesteCliente(utente.id).catch(() => []),
+    ]).then(([s, d, r]) => { setSessioni(s); setDisp(d); setRichieste(r); setLoading(false); });
+  }, []);
+
+  const oggi = oggiISO();
+  const future = sessioni
+    .filter(s => s.data >= oggi)
+    .sort((a, b) => (a.data + a.ora_inizio).localeCompare(b.data + b.ora_inizio));
+  const prossima = future[0];
+  const altre = future.slice(1, 4);
+  const liberi = disp.filter(d => d.data >= oggi).slice(0, 3);
+  const attesa = richieste.filter(r => r.stato === "in_attesa");
+
+  if (loading) return <div style={{ flex: 1, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 13, color: C.t2 }}>Caricamento…</div>;
+
+  const btnGrad = { border: "none", background: C.grad, color: C.onAccent, fontWeight: 600, cursor: "pointer", boxShadow: "inset 0 1px 0 rgba(255,255,255,0.3)" };
+
+  return (
+    <div style={{ flex: 1, overflowY: "auto", padding: "14px 16px", paddingBottom: 130, display: "flex", flexDirection: "column", gap: 12 }}>
+
+      {prossima ? (
+        <>
+          <div style={{ borderRadius: 24, padding: 18, background: "linear-gradient(145deg,rgba(227,194,156,0.28),rgba(181,135,99,0.06))", border: "1px solid rgba(227,194,156,0.3)", display: "flex", flexDirection: "column", gap: 10 }}>
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+              <span style={{ fontSize: 12, color: C.orange, letterSpacing: 1 }}>PROSSIMA SESSIONE</span>
+              <span style={{ fontSize: 11, padding: "4px 10px", borderRadius: 999, background: badgeSessione(prossima.stato).bg, color: badgeSessione(prossima.stato).color }}>{badgeSessione(prossima.stato).label}</span>
+            </div>
+            <div style={{ fontSize: 30, fontWeight: 600, letterSpacing: -0.5 }}>{giornoNome(prossima.data)} {new Date(prossima.data + "T12:00:00").getDate()} {MESI_BREVI[new Date(prossima.data + "T12:00:00").getMonth()].toLowerCase()}</div>
+            <div style={{ fontSize: 16 }}>{prossima.ora_inizio} – {prossima.ora_fine} · {prossima.tipo}</div>
+            <div style={{ alignSelf: "flex-start", fontSize: 13, padding: "6px 12px", borderRadius: 999, background: "rgba(0,0,0,0.28)" }}>{traGiorni(prossima.data)}</div>
+          </div>
+
+          {altre.length > 0 && <SectionLabel>Altre sessioni</SectionLabel>}
+          {altre.map(s => {
+            const b = badgeSessione(s.stato);
+            return (
+              <Card key={s.id} style={{ display: "flex", alignItems: "center", gap: 14, padding: "14px 16px" }}>
+                <DataBox iso={s.data} />
+                <div style={{ flex: 1 }}>
+                  <div style={{ fontSize: 16, fontWeight: 600 }}>{s.ora_inizio} – {s.ora_fine}</div>
+                  <div style={{ fontSize: 12, color: C.t2 }}>{giornoNome(s.data)} · {s.tipo}</div>
+                </div>
+                <span style={{ fontSize: 11, padding: "4px 10px", borderRadius: 999, background: b.bg, color: b.color }}>{b.label}</span>
+              </Card>
+            );
+          })}
+
+          <Card style={{ display: "flex", alignItems: "center", gap: 12, padding: "12px 14px", fontSize: 13, color: C.t2 }}>
+            <span style={{ color: C.orange, flexShrink: 0 }}><Icon name="bell" /></span>
+            Ti avviseremo 24 ore e 1 ora prima di ogni sessione.
+          </Card>
+        </>
+      ) : (
+        <>
+          <Card style={{ padding: 18 }}>
+            <div style={{ fontSize: 18, fontWeight: 600 }}>Nessuna sessione in programma</div>
+            <div style={{ fontSize: 14, color: C.t2, marginTop: 4, lineHeight: 1.45 }}>Scegli uno dei prossimi slot liberi e prenota in pochi tap.</div>
+          </Card>
+          <SectionLabel>Prossimi slot liberi</SectionLabel>
+          {liberi.length === 0 && <div style={{ fontSize: 13, color: C.t2, padding: "8px 2px" }}>Nessuno slot libero al momento: controlla di nuovo presto.</div>}
+          {liberi.map(s => (
+            <Card key={s.id} style={{ display: "flex", alignItems: "center", gap: 14, padding: "14px 16px" }}>
+              <DataBox iso={s.data} />
+              <div style={{ flex: 1 }}>
+                <div style={{ fontSize: 16, fontWeight: 600 }}>{s.ora_inizio} – {s.ora_fine}</div>
+                <div style={{ fontSize: 12, color: C.t2 }}>{giornoNome(s.data)} · 2 ore</div>
+              </div>
+              <button onClick={() => onPrenota(s.data)} style={{ ...btnGrad, height: 36, padding: "0 16px", borderRadius: 12, fontSize: 13 }}>Prenota</button>
+            </Card>
+          ))}
+        </>
+      )}
+
+      {attesa.length > 0 && (
+        <Card>
+          <SectionLabel>In attesa di conferma</SectionLabel>
+          {attesa.map((r, i) => (
+            <div key={r.id} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "6px 0", borderTop: i ? "0.5px solid rgba(255,255,255,0.08)" : "none" }}>
+              <div style={{ fontSize: 13 }}>{r.tipo} · {formatDataLeggibile(r.data)}</div>
+              <span style={{ fontSize: 11, padding: "3px 9px", borderRadius: 999, background: C.amberLight, color: C.amberDark }}>In attesa</span>
+            </div>
+          ))}
+        </Card>
+      )}
+
+      {prossima ? (
+        <button onClick={() => onPrenota()} style={{ ...btnGrad, height: 54, borderRadius: 18, fontSize: 16, marginTop: 4 }}>Prenota una nuova sessione</button>
+      ) : (
+        <button onClick={() => onPrenota()} style={{ height: 50, borderRadius: 16, fontSize: 15, border: `1px solid ${C.border}`, background: "rgba(255,255,255,0.06)", color: C.t1, cursor: "pointer" }}>Vedi tutto il calendario</button>
+      )}
+    </div>
+  );
+}
+
 export default function App() {
   const [utente, setUtente]           = useState(null);
   const [profilo, setProfilo]         = useState(null);
-  const [tab, setTab]                 = useState("prenota");
+  const [tab, setTab]                 = useState("home");
+  const [giornoPrenota, setGiornoPrenota] = useState(null);
   const [loading, setLoading]         = useState(true);
   const [modalReset, setModalReset]   = useState(false);
   const [resetToken, setResetToken]   = useState("");
@@ -767,22 +896,15 @@ export default function App() {
       const accessToken = params.get("access_token");
       if (accessToken) { setModalReset(true); setResetToken(accessToken); }
     }
-
     const savedProfilo = localStorage.getItem("bc_profilo");
-    if (savedProfilo) {
-      try { setProfilo(JSON.parse(savedProfilo)); } catch {}
-    }
-
+    if (savedProfilo) { try { setProfilo(JSON.parse(savedProfilo)); } catch {} }
     const saved = localStorage.getItem("bc_utente");
     if (saved) {
       try {
         const u = JSON.parse(saved);
         setUtente(u);
         fetchProfilo(u.id).then(p => {
-          if (p) {
-            setProfilo(p);
-            localStorage.setItem("bc_profilo", JSON.stringify(p));
-          }
+          if (p) { setProfilo(p); localStorage.setItem("bc_profilo", JSON.stringify(p)); }
         }).catch(() => {});
       } catch { localStorage.removeItem("bc_utente"); }
     }
@@ -805,10 +927,7 @@ export default function App() {
     localStorage.setItem("bc_utente", JSON.stringify(u));
     try {
       const p = await fetchProfilo(u.id);
-      if (p) {
-        setProfilo(p);
-        localStorage.setItem("bc_profilo", JSON.stringify(p));
-      }
+      if (p) { setProfilo(p); localStorage.setItem("bc_profilo", JSON.stringify(p)); }
     } catch {}
   };
 
@@ -816,28 +935,41 @@ export default function App() {
     if (utente) await esci(utente.token).catch(() => {});
     setUtente(null);
     setProfilo(null);
+    setTab("home");
     localStorage.removeItem("bc_utente");
   };
 
-  if (loading) return <LoadingScreen />;
-  if (!utente) return <SchermatAuth onLogin={handleLogin} />;
+  const vaiPrenota = (giorno) => { setGiornoPrenota(giorno ?? null); setTab("prenota"); };
 
+  if (loading) return <LoadingScreen />;
+  if (!utente) return <><style>{CSS}</style><SchermatAuth onLogin={handleLogin} /></>;
+
+  const nome = (profilo?.nome ?? utente.email.split("@")[0]).split(" ")[0];
   const TABS = [
-    { id: "prenota",  label: "Prenota",      icon: "📅" },
-    { id: "sessioni", label: "Sessioni",      icon: "🎙" },
-    { id: "brani",    label: "I tuoi brani", icon: "🎵" },
-    { id: "profilo",  label: "Profilo",       icon: "👤" },
+    { id: "home",     label: "Home" },
+    { id: "prenota",  label: "Prenota" },
+    { id: "sessioni", label: "Sessioni" },
+    { id: "brani",    label: "Brani" },
+    { id: "profilo",  label: "Profilo" },
   ];
+  const TITOLI = { home: `Ciao, ${nome}`, prenota: "Prenota", sessioni: "Sessioni", brani: "I tuoi brani", profilo: "Profilo" };
 
   return (
-    <div style={{ maxWidth: 430, margin: "0 auto", minHeight: "100dvh", background: C.bg, display: "flex", flexDirection: "column", fontFamily: "'SF Pro Text','Helvetica Neue',Arial,sans-serif", WebkitFontSmoothing: "antialiased" }}>
+    <div style={{ maxWidth: 430, margin: "0 auto", minHeight: "100dvh", background: C.dark, color: C.t1, position: "relative", display: "flex", flexDirection: "column", fontFamily: "-apple-system,'SF Pro Display','SF Pro Text','Helvetica Neue',Arial,sans-serif", WebkitFontSmoothing: "antialiased" }}>
+      <style>{CSS}</style>
+
+      <div style={{ position: "fixed", inset: 0, overflow: "hidden", pointerEvents: "none", zIndex: 0 }}>
+        <div style={{ position: "absolute", top: -140, left: -100, width: 440, height: 440, borderRadius: "50%", background: "radial-gradient(circle,rgba(176,122,86,0.34),rgba(176,122,86,0) 70%)" }} />
+        <div style={{ position: "absolute", top: "45%", right: -160, width: 400, height: 400, borderRadius: "50%", background: "radial-gradient(circle,rgba(201,170,130,0.16),rgba(201,170,130,0) 70%)" }} />
+        <div style={{ position: "absolute", bottom: -140, left: -80, width: 380, height: 380, borderRadius: "50%", background: "radial-gradient(circle,rgba(120,96,74,0.22),rgba(120,96,74,0) 70%)" }} />
+      </div>
 
       {modalReset && (
-        <div style={{ position: "fixed", inset: 0, zIndex: 200, background: "rgba(0,0,0,0.5)", display: "flex", alignItems: "center", justifyContent: "center", padding: 20 }}>
-          <div style={{ background: "#fff", borderRadius: 16, padding: 24, width: "100%", maxWidth: 380 }}>
-            <div style={{ fontSize: 17, fontWeight: 700, marginBottom: 16 }}>Nuova password</div>
+        <div style={{ position: "fixed", inset: 0, zIndex: 200, background: "rgba(0,0,0,0.6)", display: "flex", alignItems: "center", justifyContent: "center", padding: 20 }}>
+          <div style={{ background: "#1B1814", border: `1px solid ${C.border}`, borderRadius: 20, padding: 24, width: "100%", maxWidth: 380 }}>
+            <div style={{ fontSize: 17, fontWeight: 600, marginBottom: 16 }}>Nuova password</div>
             <input type="password" placeholder="Nuova password" value={nuovaPassword} onChange={e => setNuovaPass(e.target.value)}
-              style={{ width: "100%", padding: "11px 13px", borderRadius: 10, border: `0.5px solid rgba(0,0,0,0.1)`, fontSize: 14, boxSizing: "border-box", outline: "none", marginBottom: 12 }} />
+              style={{ width: "100%", padding: "11px 13px", borderRadius: 12, border: `0.5px solid ${C.border}`, fontSize: 14, boxSizing: "border-box", outline: "none", marginBottom: 12 }} />
             <button onClick={async () => {
               setResettando(true);
               try {
@@ -846,34 +978,43 @@ export default function App() {
                 alert("Password aggiornata! Ora puoi accedere.");
               } catch { alert("Errore. Riprova."); }
               finally { setResettando(false); }
-            }} style={{ width: "100%", padding: "13px", borderRadius: 12, border: "none", background: C.orange, color: "#fff", fontSize: 15, fontWeight: 700, cursor: "pointer" }}>
+            }} style={{ width: "100%", padding: "13px", borderRadius: 14, border: "none", background: C.grad, color: C.onAccent, fontSize: 15, fontWeight: 600, cursor: "pointer" }}>
               {resettando ? "Salvataggio…" : "Salva nuova password"}
             </button>
           </div>
         </div>
       )}
 
-      <div style={{ background: C.dark, paddingTop: "calc(env(safe-area-inset-top, 0px) + 12px)", paddingBottom: 14, paddingLeft: 16, paddingRight: 16, display: "flex", alignItems: "center", justifyContent: "space-between", flexShrink: 0 }}>
-        <img src="/logo.png" alt="Beatcave Studio" style={{ height: 26, width: "auto", filter: "brightness(0) invert(1)", display: "block" }} />
-        <div style={{ fontSize: 12, color: "rgba(255,255,255,0.4)" }}>
-          {profilo?.nome ?? utente.email.split("@")[0]}
+      <div style={{ position: "relative", zIndex: 1, padding: "calc(env(safe-area-inset-top, 0px) + 16px) 20px 4px", flexShrink: 0 }}>
+        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
+          <img src="/logo.png" alt="Beatcave Studio" style={{ height: 26, width: "auto", filter: "brightness(0) invert(1)", display: "block" }} />
+          <button onClick={() => setTab("profilo")} aria-label="Profilo" style={{ width: 40, height: 40, borderRadius: "50%", border: "none", background: C.grad, color: C.onAccent, fontSize: 15, fontWeight: 600, cursor: "pointer" }}>
+            {nome.charAt(0).toUpperCase()}
+          </button>
         </div>
+        <h1 style={{ margin: "14px 0 0", fontSize: 34, fontWeight: 600, letterSpacing: -0.8 }}>{TITOLI[tab]}</h1>
+        {tab === "home" && <div style={{ fontSize: 14, color: C.t2, marginTop: 2 }}>Benvenuto nel tuo studio.</div>}
       </div>
 
-      <div style={{ flex: 1, display: "flex", flexDirection: "column", overflowY: "auto" }}>
-        {tab === "prenota"  && <TabPrenota  utente={utente} profilo={profilo} />}
+      <div style={{ position: "relative", zIndex: 1, flex: 1, display: "flex", flexDirection: "column" }}>
+        {tab === "home"     && <TabHome     utente={utente} onPrenota={vaiPrenota} />}
+        {tab === "prenota"  && <TabPrenota  key={giornoPrenota ?? "x"} utente={utente} profilo={profilo} giornoIniziale={giornoPrenota} />}
         {tab === "sessioni" && <TabSessioni utente={utente} />}
         {tab === "brani"    && <TabBrani    utente={utente} />}
         {tab === "profilo"  && <TabProfilo  utente={utente} profilo={profilo} onLogout={handleLogout} onAggiornaProfilo={setProfilo} />}
       </div>
 
-      <div style={{ position: "fixed", bottom: 0, left: "50%", transform: "translateX(-50%)", width: "100%", maxWidth: 430, background: "#fff", borderTop: `0.5px solid ${C.border}`, display: "grid", gridTemplateColumns: "repeat(4,1fr)", paddingBottom: "env(safe-area-inset-bottom, 0px)" }}>
-        {TABS.map(t => (
-          <button key={t.id} onClick={() => setTab(t.id)} style={{ padding: "10px 0 11px", display: "flex", flexDirection: "column", alignItems: "center", gap: 3, background: "none", border: "none", cursor: "pointer" }}>
-            <span style={{ fontSize: 18 }}>{t.icon}</span>
-            <span style={{ fontSize: 9, fontWeight: tab === t.id ? 700 : 400, color: tab === t.id ? C.orange : "#bbb" }}>{t.label}</span>
-          </button>
-        ))}
+      <div style={{ position: "fixed", bottom: "calc(env(safe-area-inset-bottom, 0px) + 12px)", left: "50%", transform: "translateX(-50%)", width: "calc(100% - 32px)", maxWidth: 398, height: 68, borderRadius: 26, background: "rgba(32,28,24,0.72)", backdropFilter: "blur(24px)", WebkitBackdropFilter: "blur(24px)", border: `1px solid ${C.border}`, display: "grid", gridTemplateColumns: "repeat(5,1fr)", zIndex: 50 }}>
+        {TABS.map(t => {
+          const on = tab === t.id;
+          return (
+            <button key={t.id} onClick={() => t.id === "prenota" ? vaiPrenota() : setTab(t.id)}
+              style={{ margin: "6px 2px", borderRadius: 20, border: "none", background: on ? "rgba(227,194,156,0.16)" : "transparent", color: on ? C.t1 : C.t2, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 3, fontSize: 11, cursor: "pointer" }}>
+              <Icon name={t.id} />
+              {t.label}
+            </button>
+          );
+        })}
       </div>
     </div>
   );
