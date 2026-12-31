@@ -158,7 +158,7 @@ const TIPO_COLORI = {
 };
 
 function SectionLabel({ children }) {
-  return <div style={{ fontSize: 10, fontWeight: 700, color: C.t2, textTransform: "uppercase", letterSpacing: "0.9px", marginBottom: 8 }}>{children}</div>;
+  return <div className="ph" style={{ fontSize: 10, color: C.t2, letterSpacing: "1.4px", marginBottom: 8 }}>{children}</div>;
 }
 
 function Card({ children, style }) {
@@ -770,6 +770,16 @@ html,body{margin:0;background:#0D0B0A;color:#F3EEE7;color-scheme:dark;-webkit-ta
 input,textarea{background:rgba(255,255,255,.06);color:#F3EEE7;font-family:inherit}
 input::placeholder,textarea::placeholder{color:rgba(243,238,231,.4)}
 button{font-family:inherit}
+@font-face{font-family:'PhonkOK';src:url('/Phonk.otf') format('opentype');font-weight:100 900;font-display:swap;unicode-range:U+0020,U+0030-0039,U+0041-005A,U+0061-007A,U+00C0-00FF}
+.ph{font-family:'PhonkOK',-apple-system,BlinkMacSystemFont,'Helvetica Neue',Arial,sans-serif;font-weight:800;text-transform:uppercase}
+@keyframes saleSu{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes entra{from{opacity:0;transform:translateY(8px) scale(.98)}to{opacity:1;transform:none}}
+.stag>*{animation:saleSu .55s cubic-bezier(.2,.8,.2,1) both}
+.stag>*:nth-child(2){animation-delay:.06s}.stag>*:nth-child(3){animation-delay:.12s}
+.stag>*:nth-child(4){animation-delay:.18s}.stag>*:nth-child(5){animation-delay:.24s}
+.stag>*:nth-child(n+6){animation-delay:.3s}
+.tit{animation:entra .45s cubic-bezier(.2,.8,.2,1) both}
+@media (prefers-reduced-motion:reduce){.stag>*,.tit{animation:none!important}}
 `;
 
 const ICONE = {
@@ -794,6 +804,22 @@ function DataBox({ iso }) {
       <div style={{ fontSize: 22, fontWeight: 600, lineHeight: 1.1 }}>{d.getDate()}</div>
     </div>
   );
+}
+function Conta({ a, ms = 900 }) {
+  const [n, setN] = useState(0);
+  useEffect(() => {
+    if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) { setN(a); return; }
+    let raf, t0;
+    const passo = (t) => {
+      if (!t0) t0 = t;
+      const p = Math.min(1, (t - t0) / ms);
+      setN(Math.round(a * (1 - Math.pow(1 - p, 3))));
+      if (p < 1) raf = requestAnimationFrame(passo);
+    };
+    raf = requestAnimationFrame(passo);
+    return () => cancelAnimationFrame(raf);
+  }, [a]);
+  return <>{n}</>;
 }
 function giornoNome(iso) {
   const w = new Date(iso + "T12:00:00").toLocaleDateString("it-IT", { weekday: "long" });
@@ -834,17 +860,17 @@ function TabHome({ utente, onPrenota, onPacchetti }) {
   const btnGrad = { border: "none", background: C.grad, boxShadow: SOMBRA_BTN, color: C.onAccent, fontWeight: 600, cursor: "pointer" };
 
   return (
-    <div style={{ flex: 1, overflowY: "auto", padding: "14px 16px", paddingBottom: 130, display: "flex", flexDirection: "column", gap: 12 }}>
+    <div className="stag" style={{ flex: 1, overflowY: "auto", padding: "14px 16px", paddingBottom: 130, display: "flex", flexDirection: "column", gap: 12 }}>
 
       {prossima ? (
         <>
           <div style={{ borderRadius: 24, padding: 18, background: "linear-gradient(145deg,rgba(227,194,156,0.28),rgba(181,135,99,0.06))", border: "1px solid rgba(227,194,156,0.3)", boxShadow: SOMBRA_HERO, display: "flex", flexDirection: "column", gap: 10 }}>
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-              <span style={{ fontSize: 12, color: C.orange, letterSpacing: 1 }}>PROSSIMA SESSIONE</span>
+              <span className="ph" style={{ fontSize: 11, color: C.orange, letterSpacing: 1.6 }}>Prossima sessione</span>
               <span style={{ fontSize: 11, padding: "4px 10px", borderRadius: 999, background: badgeSessione(prossima.stato).bg, color: badgeSessione(prossima.stato).color }}>{badgeSessione(prossima.stato).label}</span>
             </div>
-            <div style={{ fontSize: 30, fontWeight: 600, letterSpacing: -0.5 }}>{giornoNome(prossima.data)} {new Date(prossima.data + "T12:00:00").getDate()} {MESI_BREVI[new Date(prossima.data + "T12:00:00").getMonth()].toLowerCase()}</div>
-            <div style={{ fontSize: 16 }}>{prossima.ora_inizio} – {prossima.ora_fine} · {prossima.tipo}</div>
+            <div className="ph" style={{ fontSize: 48, lineHeight: 1.05, letterSpacing: 0.5 }}>{prossima.ora_inizio}</div>
+            <div style={{ fontSize: 16 }}>{giornoNome(prossima.data)} {new Date(prossima.data + "T12:00:00").getDate()} {MESI_BREVI[new Date(prossima.data + "T12:00:00").getMonth()].toLowerCase()} · fino alle {prossima.ora_fine} · {prossima.tipo}</div>
             <div style={{ alignSelf: "flex-start", fontSize: 13, padding: "6px 12px", borderRadius: 999, background: "rgba(0,0,0,0.28)" }}>{traGiorni(prossima.data)}</div>
           </div>
 
@@ -883,7 +909,7 @@ function TabHome({ utente, onPrenota, onPacchetti }) {
                 <div style={{ fontSize: 16, fontWeight: 600 }}>{s.ora_inizio} – {s.ora_fine}</div>
                 <div style={{ fontSize: 12, color: C.t2 }}>{giornoNome(s.data)} · 2 ore</div>
               </div>
-              <button onClick={() => onPrenota(s.data)} style={{ ...btnGrad, height: 36, padding: "0 16px", borderRadius: 12, fontSize: 13 }}>Prenota</button>
+              <button className="ph" onClick={() => onPrenota(s.data)} style={{ ...btnGrad, height: 36, padding: "0 16px", borderRadius: 12, fontSize: 12, letterSpacing: 0.8 }}>Prenota</button>
             </Card>
           ))}
         </>
@@ -899,7 +925,7 @@ function TabHome({ utente, onPrenota, onPacchetti }) {
             <Card style={{ padding: "12px 16px", display: "flex", flexDirection: "column", gap: 9 }}>
               <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
                 <span style={{ fontSize: 15, fontWeight: 600 }}>{attivo.nome}</span>
-                <span style={{ fontSize: 13, color: C.orange }}>{st.fatte} di {attivo.num} usate</span>
+                <span className="ph" style={{ fontSize: 13, color: C.orange }}>{st.fatte}/{attivo.num}</span>
               </div>
               <div style={{ height: 6, borderRadius: 3, background: "rgba(0,0,0,0.35)", boxShadow: "inset 0 1px 2px rgba(0,0,0,0.5)" }}>
                 <div style={{ width: `${perc}%`, height: "100%", borderRadius: 3, background: C.grad, boxShadow: "0 0 10px rgba(227,194,156,0.5)" }} />
@@ -922,7 +948,7 @@ function TabHome({ utente, onPrenota, onPacchetti }) {
       )}
 
       {prossima ? (
-        <button onClick={() => onPrenota()} style={{ ...btnGrad, height: 54, borderRadius: 18, fontSize: 16, marginTop: 4 }}>Prenota una nuova sessione</button>
+        <button className="ph" onClick={() => onPrenota()} style={{ ...btnGrad, height: 54, borderRadius: 18, fontSize: 13, letterSpacing: 0.8, marginTop: 4 }}>Prenota una nuova sessione</button>
       ) : (
         <button onClick={() => onPrenota()} style={{ height: 50, borderRadius: 16, fontSize: 15, border: `1px solid ${C.border}`, background: "rgba(255,255,255,0.06)", color: C.t1, cursor: "pointer" }}>Vedi tutto il calendario</button>
       )}
@@ -968,7 +994,7 @@ function TabPacchetti({ utente, onPrenota }) {
   const oggi = oggiISO();
 
   return (
-    <div style={{ flex: 1, overflowY: "auto", padding: "14px 16px", paddingBottom: 130, display: "flex", flexDirection: "column", gap: 14 }}>
+    <div className="stag" style={{ flex: 1, overflowY: "auto", padding: "14px 16px", paddingBottom: 130, display: "flex", flexDirection: "column", gap: 14 }}>
       {dati.length === 0 && (
         <Card style={{ padding: 18 }}>
           <div style={{ fontSize: 18, fontWeight: 600 }}>Nessun pacchetto</div>
@@ -981,12 +1007,12 @@ function TabPacchetti({ utente, onPrenota }) {
         return (
           <div key={p.id} style={{ borderRadius: 24, padding: 18, background: "linear-gradient(145deg,rgba(227,194,156,0.26),rgba(181,135,99,0.05))", border: "1px solid rgba(227,194,156,0.3)", boxShadow: SOMBRA_HERO }}>
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-              <span style={{ fontSize: 12, color: C.orange, letterSpacing: 1 }}>PACCHETTO ATTIVO</span>
+              <span className="ph" style={{ fontSize: 11, color: C.orange, letterSpacing: 1.6 }}>Pacchetto attivo</span>
               <span style={{ fontSize: 11, padding: "4px 10px", borderRadius: 999, background: p.pagato ? C.greenLight : C.amberLight, color: p.pagato ? C.green : C.amber }}>{p.pagato ? "Pagato" : "Da saldare"}</span>
             </div>
             <div style={{ fontSize: 24, fontWeight: 600, letterSpacing: -0.4, marginTop: 6 }}>{p.nome}</div>
             <div style={{ display: "flex", alignItems: "baseline", gap: 6, marginTop: 8 }}>
-              <span style={{ fontSize: 40, fontWeight: 600, letterSpacing: -1 }}>{st.fatte}</span>
+              <span className="ph" style={{ fontSize: 64, lineHeight: 1 }}><Conta a={st.fatte} /></span>
               <span style={{ fontSize: 15, color: C.t2 }}>di {p.num} sessioni usate</span>
             </div>
             <div style={{ height: 8, borderRadius: 4, background: "rgba(0,0,0,0.35)", boxShadow: "inset 0 1px 3px rgba(0,0,0,0.55)", margin: "8px 0 12px" }}>
@@ -1000,7 +1026,7 @@ function TabPacchetti({ utente, onPrenota }) {
               <RigaPacchetto stato="libera"
                 titolo={st.resto === 1 ? `Sessione ${st.collegate.length + 1}` : `${st.resto} sessioni`}
                 sotto="Ancora da prenotare"
-                azione={<button onClick={onPrenota} style={{ height: 34, padding: "0 16px", borderRadius: 12, border: "none", background: C.grad, boxShadow: SOMBRA_BTN, color: C.onAccent, fontSize: 13, fontWeight: 600, cursor: "pointer" }}>Prenota</button>} />
+                azione={<button className="ph" onClick={onPrenota} style={{ height: 34, padding: "0 16px", borderRadius: 12, border: "none", background: C.grad, boxShadow: SOMBRA_BTN, color: C.onAccent, fontSize: 12, letterSpacing: 0.8, cursor: "pointer" }}>Prenota</button>} />
             )}
           </div>
         );
@@ -1140,7 +1166,7 @@ export default function App() {
               <Icon name="back" />
             </button>
           )}
-          <h1 style={{ margin: 0, fontSize: tab === "pacchetti" ? 30 : 34, fontWeight: 600, letterSpacing: -0.8 }}>{TITOLI[tab]}</h1>
+          <h1 key={tab} className="ph tit" style={{ margin: 0, fontSize: tab === "pacchetti" ? 26 : 32, lineHeight: 1.05, letterSpacing: 0.4 }}>{TITOLI[tab]}</h1>
         </div>
         {tab === "home" && <div style={{ fontSize: 14, color: C.t2, marginTop: 2 }}>Benvenuto nel tuo studio.</div>}
       </div>
