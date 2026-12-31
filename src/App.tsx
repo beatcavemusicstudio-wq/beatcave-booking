@@ -157,8 +157,10 @@ const TIPO_COLORI = {
   Mastering:     "#9FB3C8",
 };
 
+const noAcc = (s) => typeof s === "string" ? s.normalize("NFD").replace(/[\u0300-\u036f]/g, "") : s;
+
 function SectionLabel({ children }) {
-  return <div className="ph" style={{ fontSize: 10, color: C.t2, letterSpacing: "1.4px", marginBottom: 8 }}>{children}</div>;
+  return <div className="ph" style={{ fontSize: 10, color: C.t2, letterSpacing: "1.4px", marginBottom: 8 }}>{Array.isArray(children) ? children.map((c, i) => <span key={i}>{noAcc(c)}</span>) : noAcc(children)}</div>;
 }
 
 function Card({ children, style }) {
@@ -770,7 +772,7 @@ html,body{margin:0;background:#0D0B0A;color:#F3EEE7;color-scheme:dark;-webkit-ta
 input,textarea{background:rgba(255,255,255,.06);color:#F3EEE7;font-family:inherit}
 input::placeholder,textarea::placeholder{color:rgba(243,238,231,.4)}
 button{font-family:inherit}
-@font-face{font-family:'PhonkOK';src:url('/Phonk.otf') format('opentype');font-weight:100 900;font-display:swap;unicode-range:U+0020,U+0030-0039,U+0041-005A,U+0061-007A,U+00C0-00FF}
+@font-face{font-family:'PhonkOK';src:url('/Phonk.otf') format('opentype');font-weight:100 900;font-display:swap;unicode-range:U+0020,U+0030-0039,U+0041-005A,U+0061-007A}
 .ph{font-family:'PhonkOK',-apple-system,BlinkMacSystemFont,'Helvetica Neue',Arial,sans-serif;font-weight:800;text-transform:uppercase}
 @keyframes saleSu{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
 @keyframes entra{from{opacity:0;transform:translateY(8px) scale(.98)}to{opacity:1;transform:none}}
@@ -869,7 +871,7 @@ function TabHome({ utente, onPrenota, onPacchetti }) {
               <span className="ph" style={{ fontSize: 11, color: C.orange, letterSpacing: 1.6 }}>Prossima sessione</span>
               <span style={{ fontSize: 11, padding: "4px 10px", borderRadius: 999, background: badgeSessione(prossima.stato).bg, color: badgeSessione(prossima.stato).color }}>{badgeSessione(prossima.stato).label}</span>
             </div>
-            <div className="ph" style={{ fontSize: 28, lineHeight: 1.1, letterSpacing: 0.3 }}>{giornoNome(prossima.data)} {new Date(prossima.data + "T12:00:00").getDate()} {MESI_BREVI[new Date(prossima.data + "T12:00:00").getMonth()].toLowerCase()}</div>
+            <div className="ph" style={{ fontSize: 28, lineHeight: 1.1, letterSpacing: 0.3 }}>{noAcc(giornoNome(prossima.data))} {new Date(prossima.data + "T12:00:00").getDate()} {MESI_BREVI[new Date(prossima.data + "T12:00:00").getMonth()].toLowerCase()}</div>
             <div style={{ fontSize: 17 }}>{prossima.ora_inizio} – {prossima.ora_fine} · {prossima.tipo}</div>
             <div style={{ alignSelf: "flex-start", fontSize: 13, padding: "6px 12px", borderRadius: 999, background: "rgba(0,0,0,0.28)" }}>{traGiorni(prossima.data)}</div>
           </div>
@@ -1166,7 +1168,7 @@ export default function App() {
               <Icon name="back" />
             </button>
           )}
-          <h1 key={tab} className="ph tit" style={{ margin: 0, fontSize: tab === "pacchetti" ? 26 : 32, lineHeight: 1.05, letterSpacing: 0.4 }}>{TITOLI[tab]}</h1>
+          <h1 key={tab} className="ph tit" style={{ margin: 0, fontSize: tab === "pacchetti" ? 26 : 32, lineHeight: 1.05, letterSpacing: 0.4 }}>{noAcc(TITOLI[tab])}</h1>
         </div>
         {tab === "home" && <div style={{ fontSize: 14, color: C.t2, marginTop: 2 }}>Benvenuto nel tuo studio.</div>}
       </div>
