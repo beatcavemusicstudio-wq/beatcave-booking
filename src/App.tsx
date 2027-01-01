@@ -5,6 +5,7 @@
  */
 
 import { useState, useEffect, useRef } from "react";
+import { createPortal } from "react-dom";
 import { initializeApp } from "firebase/app";
 import { getMessaging, getToken, onMessage } from "firebase/messaging";
 import {
@@ -832,6 +833,125 @@ function traGiorni(iso) {
   return diff <= 0 ? "Oggi" : diff === 1 ? "Domani" : `Tra ${diff} giorni`;
 }
 
+// ─────────────────────────────────────────────────────────
+// INSTAGRAM — blocco compatto nella home (storie + ultimo post)
+// Le storie e i post li inserisci tu dal gestionale (sezione Instagram).
+// Se non c'è niente da mostrare, il blocco sparisce da solo.
+// ─────────────────────────────────────────────────────────
+const IG_USER = "beatcave.studio"; // ← cambia qui se il nome della pagina è diverso
+
+/** Storie già viste su questo telefono (per l'anello grigio) */
+function storieViste() {
+  try { return JSON.parse(localStorage.getItem("bc_storie_viste") || "[]"); } catch { return []; }
+}
+function segnaVista(id) {
+  try {
+    const v = storieViste();
+    if (!v.includes(id)) localStorage.setItem("bc_storie_viste", JSON.stringify([...v, id].slice(-60)));
+  } catch { /* se il telefono non lo permette, pazienza */ }
+}
+
+/** Storia a tutto schermo: tocca a destra = avanti, a sinistra = indietro, dopo 5 s va avanti da sola */
+function VisoreStorie({ storie, inizio, onClose }) {
+  const [i, setI] = useState(inizio);
+  const s = storie[i];
+
+  useEffect(() => {
+    segnaVista(s.id);
+    const t = setTimeout(() => (i < storie.length - 1 ? setI(i + 1) : onClose()), 5000);
+    return () => clearTimeout(t);
+  }, [i]);
+
+  const avanti = () => (i < storie.length - 1 ? setI(i + 1) : onClose());
+  const indietro = () => (i > 0 ? setI(i - 1) : null);
+
+  // createPortal = lo "stacca" dalla pagina e lo mostra davvero a tutto schermo
+  return createPortal(
+    <div style={{ position: "fixed", inset: 0, zIndex: 9999, background: "#000", display: "flex", flexDirection: "column", fontFamily: "'SF Pro Text','Helvetica Neue',Arial,sans-serif", animation: "bcIgIn .22s ease" }}>
+      <style>{`@keyframes bcIgIn{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:none}} @keyframes bcIgBar{from{width:0}to{width:100%}}`}</style>
+      <div style={{ position: "absolute", top: 0, left: 0, right: 0, padding: "calc(env(safe-area-inset-top,0px) + 12px) 12px 0", zIndex: 2, background: "linear-gradient(180deg,rgba(0,0,0,0.55),transparent)" }}>
+        <div style={{ display: "flex", gap: 4 }}>
+          {storie.map((x, k) => (
+            <div key={x.id} style={{ flex: 1, height: 3, borderRadius: 2, background: "rgba(255,255,255,0.3)", overflow: "hidden" }}>
+              <div style={{ height: "100%", background: "#fff", width: k < i ? "100%" : 0, animation: k === i ? "bcIgBar 5s linear forwards" : "none" }} />
+            </div>
+          ))}
+        </div>
+        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "12px 4px 16px" }}>
+          <span style={{ fontSize: 14, fontWeight: 600, color: "#fff" }}>@{IG_USER}{s.titolo ? ` · ${s.titolo}` : ""}</span>
+          <button onClick={onClose} aria-label="Chiudi" style={{ border: "none", background: "rgba(255,255,255,0.18)", color: "#fff", width: 34, height: 34, borderRadius: 17, fontSize: 18, cursor: "pointer" }}>✕</button>
+        </div>
+      </div>
+      <img src={s.immagine} alt="" style={{ flex: 1, minHeight: 0, width: "100%", objectFit: "contain" }} />
+      <div onClick={indietro} style={{ position: "absolute", top: 90, bottom: 0, left: 0, width: "35%" }} />
+      <div onClick={avanti}   style={{ position: "absolute", top: 90, bottom: 0, right: 0, width: "65%" }} />
+    </div>,
+    document.body
+  );
+}
+
+function BloccoInstagram() {
+  const [storie, setStorie] = useState([]);
+  const [post, setPost]     = useState(null);
+  const [aperta, setAperta] = useState(null); // indice della storia aperta
+  const [viste, setViste]   = useState(storieViste());
+
+  useEffect(() => {
+    const adesso = encodeURIComponent(new Date().toISOString());
+    supaReq(`/instagram_contenuti?tipo=eq.storia&scade_il=gt.${adesso}&order=created_at.asc`)
+      .then(r => setStorie(Array.isArray(r) ? r : [])).catch(() => {});
+    supaReq(`/instagram_contenuti?tipo=eq.post&order=created_at.desc&limit=1`)
+      .then(r => setPost(Array.isArray(r) && r[0] ? r[0] : null)).catch(() => {});
+  }, []);
+
+  if (storie.length === 0 && !post) return null;
+
+  // prima le storie nuove, poi quelle già viste
+  const ordinate = [...storie].sort((a, b) => Number(viste.includes(a.id)) - Number(viste.includes(b.id)));
+
+  return (
+    <Card style={{ padding: "12px 14px", display: "flex", flexDirection: "column", gap: 12 }}>
+      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
+        <span className="ph" style={{ fontSize: 10, color: C.t2, letterSpacing: "1.4px" }}>Instagram</span>
+        <a href={`https://instagram.com/${IG_USER}`} target="_blank" rel="noopener noreferrer" style={{ fontSize: 12, color: C.orange, textDecoration: "none" }}>@{IG_USER}</a>
+      </div>
+
+      {ordinate.length > 0 && (
+        <div style={{ display: "flex", gap: 14, overflowX: "auto", paddingBottom: 2, scrollbarWidth: "none" }}>
+          {ordinate.map((s, k) => {
+            const vista = viste.includes(s.id);
+            return (
+              <button key={s.id} onClick={() => setAperta(k)} aria-label={`Apri storia ${s.titolo || ""}`}
+                style={{ border: "none", background: "transparent", padding: 0, cursor: "pointer", display: "flex", flexDirection: "column", alignItems: "center", gap: 5, flex: "none", color: "inherit" }}>
+                <span style={{ width: 56, height: 56, borderRadius: "50%", padding: 2.5, boxSizing: "border-box", background: vista ? "rgba(255,255,255,0.22)" : C.grad, display: "block" }}>
+                  <img src={s.immagine} alt="" style={{ width: "100%", height: "100%", borderRadius: "50%", objectFit: "cover", border: "2px solid #0D0B0A", boxSizing: "border-box", display: "block" }} />
+                </span>
+                <span style={{ fontSize: 10, color: vista ? C.t2 : C.t1, maxWidth: 60, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{s.titolo || "Storia"}</span>
+              </button>
+            );
+          })}
+        </div>
+      )}
+
+      {post && (
+        <a href={post.link || `https://instagram.com/${IG_USER}`} target="_blank" rel="noopener noreferrer"
+          style={{ display: "flex", alignItems: "center", gap: 12, padding: 8, borderRadius: 14, background: "rgba(0,0,0,0.28)", textDecoration: "none", color: "inherit" }}>
+          <img src={post.immagine} alt="" style={{ width: 44, height: 44, borderRadius: 10, objectFit: "cover", flex: "none" }} />
+          <div style={{ flex: 1, minWidth: 0 }}>
+            <div className="ph" style={{ fontSize: 9, color: C.orange, letterSpacing: "1.2px" }}>Ultimo post</div>
+            <div style={{ fontSize: 13, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", marginTop: 2 }}>{post.titolo || "Guarda su Instagram"}</div>
+          </div>
+          <span style={{ color: C.t2, fontSize: 18, flex: "none" }}>›</span>
+        </a>
+      )}
+
+      {aperta !== null && (
+        <VisoreStorie storie={ordinate} inizio={aperta} onClose={() => { setAperta(null); setViste(storieViste()); }} />
+      )}
+    </Card>
+  );
+}
+
 function TabHome({ utente, onPrenota, onPacchetti }) {
   const [sessioni, setSessioni]   = useState([]);
   const [disp, setDisp]           = useState([]);
@@ -948,6 +1068,8 @@ function TabHome({ utente, onPrenota, onPacchetti }) {
           ))}
         </Card>
       )}
+
+      <BloccoInstagram />
 
       {prossima ? (
         <button className="ph" onClick={() => onPrenota()} style={{ ...btnGrad, height: 54, borderRadius: 18, fontSize: 13, letterSpacing: 0.8, marginTop: 4 }}>Prenota una nuova sessione</button>
