@@ -838,7 +838,7 @@ function traGiorni(iso) {
 // Le storie e i post li inserisci tu dal gestionale (sezione Instagram).
 // Se non c'è niente da mostrare, il blocco sparisce da solo.
 // ─────────────────────────────────────────────────────────
-const IG_USER = "beatcave.studio"; // ← cambia qui se il nome della pagina è diverso
+const IG_USER = "beatcave_studio"; // ← cambia qui se il nome della pagina è diverso
 
 /** Storie già viste su questo telefono (per l'anello grigio) */
 function storieViste() {
