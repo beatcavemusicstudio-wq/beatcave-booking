@@ -854,10 +854,15 @@ function segnaVista(id) {
 /** Storia a tutto schermo: tocca a destra = avanti, a sinistra = indietro, dopo 5 s va avanti da sola */
 function VisoreStorie({ storie, inizio, onClose }) {
   const [i, setI] = useState(inizio);
+  const [durata, setDurata] = useState(5);   // secondi: 5 per le foto, la lunghezza vera per i video
+  const [audio, setAudio] = useState(false); // i video partono senza audio (regola di iPhone), si attiva col tasto
   const s = storie[i];
+  const èVideo = s.media === "video" && !!s.video_url;
 
   useEffect(() => {
     segnaVista(s.id);
+    setDurata(5);
+    if (èVideo) return; // nei video si passa avanti quando finiscono (vedi onEnded)
     const t = setTimeout(() => (i < storie.length - 1 ? setI(i + 1) : onClose()), 5000);
     return () => clearTimeout(t);
   }, [i]);
@@ -873,7 +878,7 @@ function VisoreStorie({ storie, inizio, onClose }) {
         <div style={{ display: "flex", gap: 4 }}>
           {storie.map((x, k) => (
             <div key={x.id} style={{ flex: 1, height: 3, borderRadius: 2, background: "rgba(255,255,255,0.3)", overflow: "hidden" }}>
-              <div style={{ height: "100%", background: "#fff", width: k < i ? "100%" : 0, animation: k === i ? "bcIgBar 5s linear forwards" : "none" }} />
+              <div style={{ height: "100%", background: "#fff", width: k < i ? "100%" : 0, animation: k === i ? `bcIgBar ${durata}s linear forwards` : "none" }} />
             </div>
           ))}
         </div>
@@ -882,9 +887,23 @@ function VisoreStorie({ storie, inizio, onClose }) {
           <button onClick={onClose} aria-label="Chiudi" style={{ border: "none", background: "rgba(255,255,255,0.18)", color: "#fff", width: 34, height: 34, borderRadius: 17, fontSize: 18, cursor: "pointer" }}>✕</button>
         </div>
       </div>
-      <img src={s.immagine} alt="" style={{ flex: 1, minHeight: 0, width: "100%", objectFit: "contain" }} />
-      <div onClick={indietro} style={{ position: "absolute", top: 90, bottom: 0, left: 0, width: "35%" }} />
-      <div onClick={avanti}   style={{ position: "absolute", top: 90, bottom: 0, right: 0, width: "65%" }} />
+      {èVideo ? (
+        <video key={s.id} src={s.video_url} poster={s.immagine} autoPlay playsInline muted={!audio}
+          onLoadedMetadata={e => setDurata(Math.min(60, Math.max(1, e.currentTarget.duration || 5)))}
+          onEnded={avanti}
+          onError={avanti}
+          style={{ flex: 1, minHeight: 0, width: "100%", objectFit: "contain", background: "#000" }} />
+      ) : (
+        <img src={s.immagine} alt="" style={{ flex: 1, minHeight: 0, width: "100%", objectFit: "contain" }} />
+      )}
+      {èVideo && (
+        <button onClick={() => setAudio(a => !a)} aria-label={audio ? "Disattiva audio" : "Attiva audio"}
+          style={{ position: "absolute", right: 14, bottom: "calc(env(safe-area-inset-bottom,0px) + 22px)", zIndex: 3, border: "none", background: "rgba(0,0,0,0.55)", color: "#fff", height: 38, padding: "0 16px", borderRadius: 19, fontSize: 13, cursor: "pointer" }}>
+          {audio ? "🔊 Audio" : "🔇 Tocca per l'audio"}
+        </button>
+      )}
+      <div onClick={indietro} style={{ position: "absolute", top: 90, bottom: 90, left: 0, width: "35%" }} />
+      <div onClick={avanti}   style={{ position: "absolute", top: 90, bottom: 90, right: 0, width: "65%" }} />
     </div>,
     document.body
   );
@@ -923,7 +942,8 @@ function BloccoInstagram() {
             return (
               <button key={s.id} onClick={() => setAperta(k)} aria-label={`Apri storia ${s.titolo || ""}`}
                 style={{ border: "none", background: "transparent", padding: 0, cursor: "pointer", display: "flex", flexDirection: "column", alignItems: "center", gap: 5, flex: "none", color: "inherit" }}>
-                <span style={{ width: 56, height: 56, borderRadius: "50%", padding: 2.5, boxSizing: "border-box", background: vista ? "rgba(255,255,255,0.22)" : C.grad, display: "block" }}>
+                <span style={{ width: 56, height: 56, borderRadius: "50%", padding: 2.5, boxSizing: "border-box", background: vista ? "rgba(255,255,255,0.22)" : C.grad, display: "block", position: "relative" }}>
+                  {s.media === "video" && <span style={{ position: "absolute", right: -1, bottom: -1, zIndex: 2, width: 18, height: 18, borderRadius: "50%", background: "#0D0B0A", border: "1.5px solid rgba(255,255,255,0.3)", color: "#fff", fontSize: 7, display: "flex", alignItems: "center", justifyContent: "center" }}>▶</span>}
                   <img src={s.immagine} alt="" style={{ width: "100%", height: "100%", borderRadius: "50%", objectFit: "cover", border: "2px solid #0D0B0A", boxSizing: "border-box", display: "block" }} />
                 </span>
                 <span style={{ fontSize: 10, color: vista ? C.t2 : C.t1, maxWidth: 60, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{s.titolo || "Storia"}</span>
